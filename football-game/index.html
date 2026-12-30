@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071b18"><title>Penalty Kings — Football Shootout</title>
+<style>
+:root{--lime:#c9ff45;--dark:#071b18;--panel:#102923;--muted:#a8c1b8}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#174b39 0,#071b18 58%);color:#f5fff9;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(1100px,100%);margin:auto;padding:22px 18px 30px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-weight:950;letter-spacing:1.8px;font-size:clamp(20px,4vw,29px)}.brand span{color:var(--lime)}.tag{color:var(--muted);font-size:12px;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{background:#102923d9;border:1px solid #315449;border-radius:15px;padding:12px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px}.stat b{font-size:23px;color:var(--lime)}
+.game{background:linear-gradient(145deg,#102923,#0a211c);border:1px solid #315449;border-radius:22px;padding:14px;box-shadow:0 22px 60px #0007}
+.canvasbox{position:relative;border-radius:15px;overflow:hidden;background:#145b3d;touch-action:manipulation}canvas{display:block;width:100%;height:auto;aspect-ratio:900/590;cursor:crosshair}
+.aimhint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#061b15cc;padding:8px 13px;border-radius:30px;font-size:12px;color:#eaffd0;white-space:nowrap;pointer-events:none}
+.below{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 3px 2px;flex-wrap:wrap}.message{font-weight:750;font-size:15px;min-height:24px}.message em{font-style:normal;color:var(--lime)}
+.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:900;letter-spacing:.5px;cursor:pointer;font-size:13px}.shoot{background:var(--lime);color:#102117;box-shadow:0 5px 0 #83ad21}.shoot:active{transform:translateY(2px);box-shadow:0 3px 0 #83ad21}.secondary{background:#24463b;color:#effff5;border:1px solid #41695a}
+.help{color:var(--muted);font-size:12px;line-height:1.55;margin:13px 4px 0}.footer{text-align:center;color:#76958a;font-size:11px;margin-top:18px;letter-spacing:1px}
+.overlay{position:absolute;inset:0;background:#04140fdc;display:flex;align-items:center;justify-content:center;padding:20px}.modal{max-width:390px;text-align:center;background:#102923;border:1px solid #547264;border-radius:20px;padding:25px;box-shadow:0 15px 50px #0008}.modal h2{font-size:27px;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5;font-size:14px}.modal .btn{margin-top:10px}
+@media(max-width:560px){.wrap{padding:14px 10px}.game{padding:8px;border-radius:17px}.stat{padding:9px 5px}.stat b{font-size:19px}.below{padding:12px 3px}.btn{padding:12px 15px}.tag{display:none}.aimhint{font-size:10px;top:7px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">PENALTY <span>KINGS</span></div><div class="tag">THE ULTIMATE SHOOTOUT</div></div><div class="tag">⚽ &nbsp; 5 SHOTS • 1 CHAMPION</div></header>
+<section class="stats"><div class="stat"><small>YOUR GOALS</small><b id="goals">0</b></div><div class="stat"><small>GOALKEEPER SAVES</small><b id="saves">0</b></div><div class="stat"><small>SHOT</small><b id="round">0 / 5</b></div></section>
+<section class="game"><div class="canvasbox"><canvas id="field" width="900" height="590" aria-label="Football penalty shootout field"></canvas><div class="aimhint" id="hint">TAP INSIDE THE GOAL TO AIM</div><div class="overlay" id="intro"><div class="modal"><div style="font-size:45px">⚽</div><h2>Ready to shoot?</h2><p>Choose your target inside the goal, then hit SHOOT. The goalkeeper will try to read your shot. Score as many as you can in 5 attempts!</p><button class="btn shoot" id="start">START MATCH</button></div></div></div>
+<div class="below"><div class="message" id="message">Pick your corner and take the shot.</div><div class="controls"><button class="btn secondary" id="reset">↻ RESTART</button><button class="btn shoot" id="shoot">SHOOT ⚽</button></div></div>
+</section><p class="help">HOW TO PLAY: Tap/click a spot in the goal to set your aim. The closer you aim to the corners, the harder the shot is to save — but accuracy matters. You can also use the arrow keys to aim and Enter to shoot.</p>
+<div class="footer">PENALTY KINGS · BUILT FOR FOOTBALL FANS</div></main>
+<script>
+(()=>{
+const c=document.getElementById('field'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+let aim={x:450,y:170},goals=0,saves=0,round=0,busy=false,started=false,finished=false,ball=null,keeper={x:450,y:205,dive:0,dir:0},particles=[];
+const W=900,H=590;
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // stadium and pitch
+ let sky=ctx.createLinearGradient(0,0,0,270);sky.addColorStop(0,'#102b39');sky.addColorStop(1,'#315e57');ctx.fillStyle=sky;ctx.fillRect(0,0,W,270);
+ for(let i=0;i<90;i++){let x=(i*137)%900,y=35+(i*47)%150;ctx.fillStyle=['#d8e8d9','#9bb5ad','#f4d58b'][i%3];ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ ctx.fillStyle='#17623e';ctx.fillRect(0,260,W,330);
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#1a7047':'#1b6842';ctx.fillRect(i*90,260,90,330)}
+ ctx.strokeStyle='#d7f4d9';ctx.lineWidth=3;ctx.strokeRect(65,260,770,330);ctx.beginPath();ctx.moveTo(65,520);ctx.lineTo(835,520);ctx.stroke();
+ // penalty area and spot
+ ctx.lineWidth=4;ctx.strokeRect(230,260,440,205);ctx.strokeRect(330,260,240,90);ctx.fillStyle='#eaffdf';ctx.beginPath();ctx.arc(450,425,4,0,7);ctx.fill();
+ // goal frame
+ ctx.fillStyle='#e7eee9';ctx.fillRect(240,70,420,12);ctx.fillRect(240,70,10,190);ctx.fillRect(650,70,10,190);
+ ctx.strokeStyle='#dcebe7';ctx.lineWidth=2;for(let x=260;x<650;x+=26){ctx.beginPath();ctx.moveTo(x,82);ctx.lineTo(x,255);ctx.stroke()}for(let y=105;y<260;y+=25){ctx.beginPath();ctx.moveTo(250,y);ctx.lineTo(650,y);ctx.stroke()}
+ ctx.fillStyle='#ffffff18';ctx.fillRect(250,82,400,173);
+ // goalkeeper
+ drawKeeper();
+ // shooter
+ drawShooter();
+ // aim marker
+ if(started&&!busy&&!finished){ctx.strokeStyle='#d9ff52';ctx.lineWidth=3;ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,7);ctx.moveTo(aim.x-20,aim.y);ctx.lineTo(aim.x+20,aim.y);ctx.moveTo(aim.x,aim.y-20);ctx.lineTo(aim.x,aim.y+20);ctx.stroke();ctx.fillStyle='#d9ff52';ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(aim.x,aim.y,4,0,7);ctx.fill();ctx.globalAlpha=1}
+ if(ball){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(ball.x+5,ball.y+12,ball.r*1.1,ball.r*.45,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.strokeStyle='#18221e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r*.55,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(ball.x-ball.r*.7,ball.y);ctx.lineTo(ball.x+ball.r*.7,ball.y);ctx.stroke()}
+ particles.forEach(p=>{ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1});
+}
+function drawKeeper(){let k=keeper;ctx.save();ctx.translate(k.x,k.y);if(k.dive){ctx.rotate(k.dir*.9);ctx.scale(1.45,.72)}
+ // legs
+ ctx.strokeStyle='#172b39';ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,25);ctx.lineTo(-22,58);ctx.moveTo(8,25);ctx.lineTo(23,58);ctx.stroke();
+ ctx.fillStyle='#ffb52e';ctx.fillRect(-23,-5,46,52);ctx.fillStyle='#f3c59d';ctx.beginPath();ctx.arc(0,-24,18,0,7);ctx.fill();
+ ctx.strokeStyle='#ffb52e';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-20,4);ctx.lineTo(-43,-13);ctx.moveTo(20,4);ctx.lineTo(43,-13);ctx.stroke();
+ ctx.fillStyle='#f5f5e9';ctx.beginPath();ctx.arc(-45,-15,10,0,7);ctx.arc(45,-15,10,0,7);ctx.fill();ctx.restore()}
+function drawShooter(){ctx.save();ctx.translate(450,493);ctx.fillStyle='#071c15';ctx.beginPath();ctx.ellipse(0,55,38,9,0,0,7);ctx.fill();ctx.strokeStyle='#f1f1ee';ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,5);ctx.lineTo(-23,48);ctx.moveTo(8,5);ctx.lineTo(28,48);ctx.stroke();ctx.fillStyle='#c9ff45';ctx.fillRect(-20,-40,40,54);ctx.fillStyle='#bd8964';ctx.beginPath();ctx.arc(0,-58,16,0,7);ctx.fill();ctx.strokeStyle='#c9ff45';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-18,-27);ctx.lineTo(-35,-3);ctx.moveTo(18,-27);ctx.lineTo(30,-8);ctx.stroke();ctx.restore();
+ if(!ball){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(450,475,14,0,7);ctx.fill();ctx.strokeStyle='#18221e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(450,475,8,0,7);ctx.stroke()}}
+function updateStats(){$('goals').textContent=goals;$('saves').textContent=saves;$('round').textContent=round+' / 5'}
+function setAim(e){if(!started||busy||finished)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(x>=250&&x<=650&&y>=82&&y<=255){aim={x,y};$('hint').textContent='AIM LOCKED • READY TO SHOOT';draw()}}
+c.addEventListener('pointerdown',setAim);
+function sound(freq,dur,type='sine'){try{let a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.start();o.stop(a.currentTime+dur)}catch(e){}}
+function shoot(){if(!started||busy||finished)return;busy=true;round++;updateStats();$('hint').textContent='SHOT IN PROGRESS';$('message').textContent='You take the shot…';let target={x:aim.x,y:aim.y};let keeperX=target.x+(Math.random()-.5)*150;keeperX=Math.max(300,Math.min(600,keeperX));keeper.dive=1;keeper.dir=keeperX<450?-1:1;let saved=Math.abs(keeperX-target.x)<95&&target.y>105;let miss=target.x<260||target.x>640||target.y<75||target.y>260;
+ if(miss)saved=false;
+ ball={x:450,y:475,r:14,t:0,sx:450,sy:475,tx:target.x,ty:target.y};
+ sound(180,.12,'triangle');
+ const start=performance.now(),duration=850;
+ function frame(now){let p=Math.min(1,(now-start)/duration),ease=p*p*(3-2*p);ball.x=450+(target.x-450)*ease;ball.y=475+(target.y-475)*ease;ball.r=14-8*ease;keeper.x=450+(keeperX-450)*Math.min(1,p*1.5);keeper.y=205+(saved?15:-3)*p;draw();
+ if(p<1){requestAnimationFrame(frame);return}
+ setTimeout(()=>{if(saved){saves++;$('message').innerHTML='🧤 <em>SAVED!</em> The goalkeeper blocks your shot.';sound(110,.25,'square')}else{goals++;$('message').innerHTML='⚽ <em>GOAL!</em> What a finish!';sound(620,.22)}updateStats();particles=[];for(let i=0;i<24;i++)particles.push({x:target.x,y:target.y,r:2+Math.random()*4,life:1,color:saved?'#ffffff':'#c9ff45'});let t=0;let anim=setInterval(()=>{particles.forEach(p=>{p.y-=2;p.life-=.035});draw();if(++t>25){clearInterval(anim);ball=null;keeper={x:450,y:205,dive:0,dir:0};busy=false;if(round>=5)endGame();else{$('hint').textContent='TAP INSIDE THE GOAL TO AIM';aim={x:450,y:170};draw()}}},30)},180)}
+ requestAnimationFrame(frame)}
+function endGame(){finished=true;$('hint').textContent='MATCH FINISHED';let title=goals>=4?'🏆 AMAZING STRIKER!':goals>=2?'👏 GOOD GAME!':'⚽ KEEP PRACTISING!';$('intro').style.display='flex';$('intro').innerHTML='<div class="modal"><div style="font-size:42px">🏁</div><h2>'+title+'</h2><p>You scored <b style="color:#c9ff45">'+goals+' goals</b> and the keeper made <b>'+saves+' saves</b> out of 5 shots.</p><button class="btn shoot" id="again">PLAY AGAIN</button></div>';$('again').onclick=reset}
+function reset(){goals=0;saves=0;round=0;busy=false;started=true;finished=false;ball=null;keeper={x:450,y:205,dive:0,dir:0};aim={x:450,y:170};particles=[];updateStats();$('intro').style.display='none';$('message').textContent='Pick your corner and take the shot.';$('hint').textContent='TAP INSIDE THE GOAL TO AIM';draw()}
+$('start').onclick=reset;$('shoot').onclick=shoot;$('reset').onclick=()=>{$('intro').style.display='none';reset()};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){shoot();return}if(!started||busy)return;let d=22;if(e.key==='ArrowLeft')aim.x=Math.max(255,aim.x-d);if(e.key==='ArrowRight')aim.x=Math.min(645,aim.x+d);if(e.key==='ArrowUp')aim.y=Math.max(90,aim.y-d);if(e.key==='ArrowDown')aim.y=Math.min(250,aim.y+d);draw()});
+draw();
+})();
+</script></body></html>
