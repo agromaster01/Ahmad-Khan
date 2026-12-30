@@ -24,8 +24,7 @@ g.fillStyle='#24643e';g.beginPath();g.moveTo(0,285);g.lineTo(1000,285);g.lineTo(
 path([[0,565],[1000,565]],'#d6e8d0',2);path([[0,285],[1000,285]],'#d6e8d0',2);g.strokeStyle='#d6e8d0';g.lineWidth=3;g.strokeRect(205,285,590,205);g.strokeRect(335,285,330,92);g.beginPath();g.arc(500,475,4,0,7);g.fillStyle='#fff';g.fill();
 // goal net with perspective depth
 g.fillStyle='#c9d4cf';g.fillRect(270,105,460,10);g.fillRect(270,105,10,183);g.fillRect(720,105,10,183);g.strokeStyle='#dce6e0';g.lineWidth=1.4;for(let x=290;x<720;x+=23){path([[x,115],[x,285]],'#aabbb2',1)}for(let y=135;y<285;y+=21)path([[280,y],[720,y]],'#aabbb2',1);g.fillStyle='#ffffff12';g.fillRect(280,115,440,170);
-// keeper
-drawKeeper();
+// Single goalkeeper is rendered by the Three.js 3D model only.
 // aim target
 if(started&&!busy&&!finished){g.save();g.strokeStyle='#d9ff66';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.arc(aim.x,aim.y,15,0,7);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(aim.x-24,aim.y);g.lineTo(aim.x+24,aim.y);g.moveTo(aim.x,aim.y-24);g.lineTo(aim.x,aim.y+24);g.stroke();g.restore()}
 // ball at penalty spot, with realistic panels
