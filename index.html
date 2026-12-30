@@ -127,7 +127,7 @@ if(statCounters.length){
 const languageButton=document.getElementById('language-toggle');
 const romanUrdu={
 'Home':'Home','About':'Mera Ta’aruf','Skills':'Maharat','Tools':'Tools','Experience':'Tajurba','Services':'Services','Calculator':'Calculator','Download CV ↓':'CV Download ↓',
-"I'm Ahmad":"Main Ahmad hoon",
+
 'With 4 years of hands-on SEO experience, I build search visibility through data-led SEO research, technical and on-page checks, relevant link acquisition, publisher outreach and local search optimization. I focus on practical execution, measurable improvements and sustainable organic growth.':'SEO mein 4 saal ke practical tajurbe ke sath main research, technical aur on-page checks, relevant backlinks, publisher outreach aur Local SEO ke zariye websites ki search visibility behtar banata hoon. Mera focus practical kaam aur sustainable organic growth par hai.',
 "Let's Work Together ↗":'Aaiye mil kar kaam karein ↗','Explore My Experience ↓':'Mera tajurba dekhein ↓','Search Engine Optimization Professional':'SEO ka Mahir',
 'RESULTS & EXPERIENCE':'Results aur Tajurba','SEO Work by the':'SEO kaam by the','Numbers':'Numbers mein','Campaign experience across international markets and local search projects.':'International markets aur local search projects par campaigns ka tajurba.',
@@ -179,6 +179,10 @@ function changeLanguage(lang){
   const translated=lang==='ur'?(romanUrdu[key]||key):key;
   node.nodeValue=original.replace(key,translated);
  });
+ const heroTitle=document.querySelector('.hero h1');
+ if(heroTitle){
+  heroTitle.innerHTML=lang==='ur'?'Main Ahmad<br><span>Khan Hoon.</span>':"I'm Ahmad<br><span>Khan.</span>";
+ }
  if(languageButton){
   languageButton.textContent=lang==='ur'?'Translate in English':'Translate in Urdu';
   languageButton.setAttribute('aria-label',lang==='ur'?'Translate in English':'Translate in Urdu');
