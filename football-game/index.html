@@ -79,7 +79,7 @@ try{
  const post=(x,y,z,h)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,h,12),white);m.position.set(x,y,z);scene.add(m);};
  post(-3.25,1.8,-4.9,3.6);post(3.25,1.8,-4.9,3.6);
  const cross=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,6.5,12),white);cross.rotation.z=Math.PI/2;cross.position.set(0,3.6,-4.9);scene.add(cross);
- const net=new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.5,12,8),new THREE.MeshBasicMaterial({color:0xdde8e1,wireframe:true,transparent:true,opacity:.24}));net.position.set(0,1.8,-4.92);scene.add(net);
+ const net=new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.5,12,8),new THREE.MeshBasicMaterial({color:0xdde8e1,wireframe:true,transparent:true,opacity:.24}));net.position.set(0,1.8,-6.2);scene.add(net);
  const keeper=new THREE.Group();keeper.position.z=-3.35;scene.add(keeper);
  function limb(a,b,r1,r2,material,parent=keeper){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(v2,v1);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),12),material);m.position.copy(v1).add(v2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);const joint=new THREE.Mesh(new THREE.SphereGeometry(r1,12,10),material);joint.position.copy(v1);parent.add(joint);}
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.8,5,12),orange);torso.position.y=1.65;keeper.add(torso);
