@@ -57,6 +57,11 @@ body.light .stat small{color:#68645e}
 body.light .job-date{color:#80521b}
 body.light .company{color:#80521b}
 body.light .language .bar{background:#24221e20}
+
+/* Fixed floating theme switch: keep visible at bottom-left on every screen */
+button#theme-toggle.floating-theme{position:fixed!important;left:22px!important;right:auto!important;bottom:22px!important;top:auto!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;width:58px!important;height:58px!important;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid #a66d25!important;background:#fffdf8!important;color:#80521b!important;font-size:27px!important;line-height:1!important;box-shadow:0 5px 22px #0005!important;cursor:pointer!important;opacity:1!important;visibility:visible!important}
+body:not(.light) button#theme-toggle.floating-theme{background:#17171b!important;color:#e5b86b!important;border-color:#dcb56b!important}
+@media(max-width:520px){button#theme-toggle.floating-theme{left:15px!important;bottom:15px!important;width:54px!important;height:54px!important}}
 </style>
 </head>
 <body class="light">
@@ -116,7 +121,7 @@ if(statCounters.length){
 }
 $('#year').textContent=new Date().getFullYear();
 const themeButton=$('#theme-toggle');
-function applyTheme(theme){document.body.classList.toggle('light',theme==='light');themeButton.textContent=theme==='light'?'☾':'☀';themeButton.setAttribute('aria-label',theme==='light'?'Switch to night mode':'Switch to day mode');themeButton.title=theme==='light'?'Switch to night mode':'Switch to day mode';document.querySelector('meta[name="theme-color"]').content=theme==='light'?'#f6f4ef':'#111114'}
+function applyTheme(theme){document.body.classList.toggle('light',theme==='light');themeButton.textContent=theme==='light'?'☾':'☀';themeButton.setAttribute('aria-label',theme==='light'?'Switch to night mode':'Switch to day mode');themeButton.title=theme==='light'?'Night Mode':'Day Mode';document.querySelector('meta[name="theme-color"]').content=theme==='light'?'#f6f4ef':'#111114'}
 applyTheme('light');
 themeButton.addEventListener('click',()=>{const next=document.body.classList.contains('light')?'dark':'light';applyTheme(next);try{localStorage.setItem('ahmad-portfolio-theme',next)}catch(e){}});
 window.addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
