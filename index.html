@@ -183,12 +183,9 @@ function changeLanguage(lang){
   languageButton.setAttribute('aria-label',lang==='ur'?'Switch to English':'Roman Urdu mein tabdeel karein');
  }
  document.title=lang==='ur'?'Ahmad Khan | SEO Specialist':'Ahmad Khan | SEO Specialist & Link Building Expert';
- try{localStorage.setItem('ahmad-portfolio-language',lang)}catch(error){}
 }
 if(languageButton){
- let initialLanguage='en';
- try{initialLanguage=localStorage.getItem('ahmad-portfolio-language')||'en'}catch(error){}
- changeLanguage(initialLanguage);
+ changeLanguage('en');
  languageButton.addEventListener('click',()=>changeLanguage(document.documentElement.lang==='ur'?'en':'ur'));
 }
 
