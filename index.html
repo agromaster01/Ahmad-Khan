@@ -90,6 +90,12 @@ body.light .process-step,body.light .faq-item{background:linear-gradient(145deg,
 @media(max-width:1050px){.process-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:800px){.nav{position:relative}.menu-toggle{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.site-nav{display:none;position:absolute;top:calc(100% - 1px);left:0;right:0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 16px 35px #0004;flex-direction:column;align-items:stretch;gap:4px;z-index:30}.site-nav.open{display:flex}.site-nav a,.site-nav a:not(.nav-cta){display:block;padding:9px 11px}.site-nav .nav-cta{text-align:center;margin-top:5px}.process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.site-nav a.active:not(.nav-cta):after{display:none}}
 @media(max-width:520px){.process-grid{grid-template-columns:1fr}.process-step{padding:20px}.header-language{min-width:112px!important}.nav{height:68px}}
+
+/* Premium 3D AK monogram badge */
+.hero-orb-scene .seo-orb{overflow:visible}
+.hero-orb-scene .orb-logo{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,5.4vw,58px);font-weight:900;font-style:italic;letter-spacing:-5px;padding-right:5px;color:#fff3c9;-webkit-text-stroke:1px #8d5b20;text-shadow:1px 1px 0 #a96f2b,2px 2px 0 #92591f,3px 3px 0 #784516,4px 4px 0 #603610,5px 5px 0 #42250e,0 8px 13px #090604,0 0 22px #ffe4a0;filter:drop-shadow(0 0 8px #e7b75b80);transform:translateZ(34px)}
+.hero-orb-scene .orb-logo:before{content:"";position:absolute;width:1.42em;height:1.42em;border-radius:50%;z-index:-1;background:radial-gradient(circle at 32% 25%,#fff0c8 0%,#c99443 24%,#75471d 67%,#291a10 100%);border:2px solid #f3d28d;box-shadow:0 0 0 4px #e5b96b30,0 0 22px #e7b45a70,inset 0 2px 8px #fff4d5a8,inset 0 -8px 14px #241407;transform:translateZ(-3px)}
+.hero-orb-scene .seo-orb{box-shadow:inset -18px -20px 35px #100b0bd9,inset 9px 8px 22px #fff5d25c,0 22px 55px #0009,0 0 42px #e6b76655,0 0 0 1px #f4d18a55}
 @media(prefers-reduced-motion:reduce){.reveal-ready .reveal-item{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
 /* Lightweight 3D-inspired hero sphere: pure CSS, no external model or JS library */
