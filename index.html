@@ -315,11 +315,19 @@ const romanUrdu={
 'Message':'Paigham','Submit':'Jama Karein',
 'Privacy Policy':'Privacy Policy','All rights reserved.':'Tamam huqooq mehfooz hain.'
 };
+const savedEnglishAttributes=[];
+const attributeWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
+while(attributeWalker.nextNode()){
+ const el=attributeWalker.currentNode;
+ ['placeholder','aria-label','title','alt'].forEach(name=>{
+  if(el.hasAttribute(name)) savedEnglishAttributes.push({el,name,original:el.getAttribute(name)});
+ });
+}
 const savedEnglishNodes=[];
 const textWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 while(textWalker.nextNode()){
  const node=textWalker.currentNode;
- if(node.parentElement && !['SCRIPT','STYLE','BUTTON','OPTION'].includes(node.parentElement.tagName) && node.nodeValue.trim()){
+ if(node.parentElement && !['SCRIPT','STYLE'].includes(node.parentElement.tagName) && node.nodeValue.trim()){
   savedEnglishNodes.push({node,original:node.nodeValue});
  }
 }
@@ -329,6 +337,9 @@ function changeLanguage(lang){
   const key=original.trim();
   const translated=lang==='ur'?(romanUrdu[key]||key):key;
   node.nodeValue=original.replace(key,translated);
+ });
+ savedEnglishAttributes.forEach(({el,name,original})=>{
+  el.setAttribute(name,lang==='ur'?(romanUrdu[original]||original):original);
  });
  const heroTitle=document.querySelector('.hero h1');
  if(heroTitle){
