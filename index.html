@@ -172,6 +172,27 @@ body.light .platform-label{color:#704612!important}
 body.light .seo-float{background:linear-gradient(145deg,#fffdf8,#eee4d3)!important;border-color:#a66d2580}
 body.light .seo-float b{color:#30291f!important}
 body.light .logo-platform{box-shadow:0 0 16px #b77a2144,0 14px 0 -5px #b58a4d,0 22px 25px #6e4a1c22}
+/* Header logo alignment and clean day-mode mark */
+body.light .premium-brand svg{filter:none!important;box-shadow:none!important}
+@media(max-width:800px){
+ .nav{height:72px;min-height:72px;flex-wrap:nowrap;align-items:center;gap:8px}
+ .premium-brand{order:0;flex:0 1 auto;min-width:0;white-space:nowrap;gap:8px;align-self:center}
+ .premium-brand svg{width:49px;height:49px;display:block;flex:0 0 49px;filter:none}
+ .brand-copy{min-width:0}
+ .brand-copy b{font-size:18px;white-space:nowrap}
+ .brand-copy small{font-size:10px;white-space:nowrap;margin-top:3px}
+ .header-language{order:1;margin-left:auto;flex:0 0 auto;padding:8px 9px;font-size:10px;white-space:nowrap}
+ .menu-toggle{order:2;flex:0 0 auto;margin-left:0;padding:8px 9px;font-size:11px}
+}
+@media(max-width:380px){
+ .premium-brand{gap:5px}
+ .premium-brand svg{width:42px;height:42px;flex-basis:42px}
+ .brand-copy b{font-size:16px}
+ .brand-copy small{font-size:9px}
+ .header-language{font-size:9px;padding:7px 7px}
+ .menu-toggle{font-size:10px;padding:7px 7px}
+}
+
 </style>
 </head>
 <body class="light">
