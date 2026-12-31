@@ -227,6 +227,17 @@ body.light .hero-art .logo-platform{display:none!important}
 body.light .hero-portrait{filter:drop-shadow(0 14px 20px #30271918)!important;mix-blend-mode:normal!important}
 body.light .hero-art:before{background:radial-gradient(circle,#d7d0c222 0%,transparent 72%)!important}
 
+
+/* Mobile: move the portrait caption below the image instead of over it */
+@media(max-width:800px){
+  .hero-art{min-height:390px!important;margin-bottom:24px!important}
+  .platform-label{bottom:-22px!important;font-size:8px!important;letter-spacing:2px!important;z-index:4}
+}
+@media(max-width:520px){
+  .hero-art{min-height:370px!important;margin-bottom:25px!important}
+  .platform-label{bottom:-22px!important;font-size:7px!important;letter-spacing:1.5px!important}
+}
+
 </style>
 </head>
 <body class="light">
