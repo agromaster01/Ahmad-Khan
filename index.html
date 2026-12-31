@@ -405,3 +405,8 @@ window.addEventListener('scroll',()=>{const h=document.documentElement;$('#progr
 }
 @media(max-width:380px){.premium-brand svg{width:33px!important;height:33px!important;flex-basis:33px!important;}}
 body.light .premium-brand svg{filter:none!important;box-shadow:none!important;}
+
+
+/* Day mode: remove the harsh black cast shadow from the large AK hero emblem */
+body.light .hero-monogram{filter:drop-shadow(0 8px 16px #9a641822)!important}
+body.light .hero-monogram [filter="url(#heroShadow)"]{filter:none!important}
