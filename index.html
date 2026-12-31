@@ -451,7 +451,7 @@ if(revealTargets.length&&'IntersectionObserver' in window&&!window.matchMedia('(
 $('#year').textContent=new Date().getFullYear();
 const themeButton=$('#theme-toggle');
 function applyTheme(theme){document.body.classList.toggle('light',theme==='light');themeButton.textContent=theme==='light'?'☾':'☀';themeButton.setAttribute('aria-label',theme==='light'?'Switch to night mode':'Switch to day mode');themeButton.title=theme==='light'?'Night Mode':'Day Mode';document.querySelector('meta[name="theme-color"]').content=theme==='light'?'#f6f4ef':'#111114'}
-let initialTheme='dark';try{initialTheme=localStorage.getItem('ahmad-portfolio-theme')||'dark'}catch(e){}applyTheme(initialTheme);
+const initialTheme='dark';applyTheme(initialTheme);
 themeButton.addEventListener('click',()=>{const next=document.body.classList.contains('light')?'dark':'light';applyTheme(next);try{localStorage.setItem('ahmad-portfolio-theme',next)}catch(e){}});
 window.addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
 </script>
