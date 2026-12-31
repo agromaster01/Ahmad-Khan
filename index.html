@@ -456,20 +456,3 @@ themeButton.addEventListener('click',()=>{const next=document.body.classList.con
 window.addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
 </script>
 </body></html>
-
-/* Mobile header: compact AK mark pinned to the upper-right */
-@media(max-width:800px){
- .nav{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;}
- .header-language{order:1!important;margin:0!important;}
- .menu-toggle{order:2!important;margin:0!important;}
- .premium-brand{order:3!important;margin-left:auto!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:0!important;}
- .premium-brand svg{width:36px!important;height:36px!important;flex:0 0 36px!important;display:block!important;filter:none!important;}.premium-brand .brand-photo{width:36px!important;height:36px!important;flex:0 0 36px!important;}
- .premium-brand .brand-copy{display:none!important;}
-}
-@media(max-width:380px){.premium-brand svg{width:33px!important;height:33px!important;flex-basis:33px!important;}.premium-brand .brand-photo{width:33px!important;height:33px!important;flex-basis:33px!important;}}
-body.light .premium-brand svg{filter:none!important;box-shadow:none!important;}
-
-
-/* Day mode: remove the harsh black cast shadow from the large AK hero emblem */
-body.light .hero-monogram{filter:drop-shadow(0 8px 16px #9a641822)!important}body.light .hero-portrait{filter:drop-shadow(0 8px 18px #1112)!important}
-body.light .hero-monogram [filter="url(#heroShadow)"]{filter:none!important}
