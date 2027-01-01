@@ -447,34 +447,34 @@ const $=s=>document.querySelector(s);const checks=[...document.querySelectorAll(
 function updateBrief(){const selected=checks.filter(c=>c.checked).map(c=>c.value);$('#service-count').textContent=selected.length+' service'+(selected.length===1?'':'s');$('#selected-services').textContent=selected.length?selected.join(' · '):'Select one or more services to build your brief.';$('#result-goal').textContent='Goal: '+$('#goal').value}
 checks.forEach(c=>c.addEventListener('change',updateBrief));$('#goal').addEventListener('change',updateBrief);
 $('#send-brief').addEventListener('click',()=>{const selected=checks.filter(c=>c.checked).map(c=>c.value);const msg='Hello Ahmad! I would like to discuss an SEO project.%0A%0AWebsite type: '+encodeURIComponent($('#site-type').value)+'%0AServices: '+encodeURIComponent(selected.join(', ')||'Please recommend')+'%0AGoal: '+encodeURIComponent($('#goal').value)+'%0AWebsite: '+encodeURIComponent($('#website').value||'Not provided')+'%0ADetails: '+encodeURIComponent($('#details').value||'Not provided');window.open('https://wa.me/923220704018?text='+msg,'_blank','noopener')});
-// Reliable count-up animation for the six hero metric cards.
+// Count up hero statistics once the page is ready.
 const statCounters=[...document.querySelectorAll('.stat-counter')];
 let statsAnimationStarted=false;
 function runStatCounters(){
  if(statsAnimationStarted)return;
  statsAnimationStarted=true;
  statCounters.forEach(el=>{
-  const target=Number(el.getAttribute('data-target'));
-  const suffix=el.getAttribute('data-suffix')||'';
+  const target=Number(el.dataset.target),suffix=el.dataset.suffix||'';
   if(!Number.isFinite(target))return;
   const start=performance.now(),duration=2000;
-  function frame(now){
+  function tick(now){
    const progress=Math.min(1,(now-start)/duration);
-   const eased=1-Math.pow(1-progress,3);
-   el.textContent=Math.floor(target*eased)+suffix;
-   if(progress<1)requestAnimationFrame(frame);
+   el.textContent=Math.floor(target*(1-Math.pow(1-progress,3)))+suffix;
+   if(progress<1)requestAnimationFrame(tick);
    else el.textContent=target+suffix;
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(tick);
  });
 }
 if(statCounters.length){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  statCounters.forEach(el=>el.textContent=el.getAttribute('data-target')+(el.getAttribute('data-suffix')||''));
+  statCounters.forEach(el=>el.textContent=el.dataset.target+(el.dataset.suffix||''));
   statsAnimationStarted=true;
+ }else if(document.readyState==='complete'){
+  requestAnimationFrame(()=>runStatCounters());
  }else{
-  // Start after the page has painted; avoids relying on an observer that may miss the hero.
-  window.setTimeout(runStatCounters,250);
+  window.addEventListener('load',()=>requestAnimationFrame(runStatCounters),{once:true});
+  window.setTimeout(()=>runStatCounters(),1200);
  }
 }
 
@@ -588,56 +588,41 @@ while(textWalker.nextNode()){
   savedEnglishNodes.push({node,original:node.nodeValue});
  }
 }
-const romanUrduNormalized=Object.fromEntries(Object.entries(romanUrdu).map(([key,value])=>[key.trim(),value]));
-const savedEnglishAttributes=[];
-const attributeWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
-while(attributeWalker.nextNode()){
- const el=attributeWalker.currentNode;
- ['placeholder','aria-label','title','alt'].forEach(name=>{
-  if(el.hasAttribute(name))savedEnglishAttributes.push({el,name,original:el.getAttribute(name)});
- });
-}
-const savedEnglishNodes=[];
-const textWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-while(textWalker.nextNode()){
- const node=textWalker.currentNode;
- if(node.parentElement&&!['SCRIPT','STYLE'].includes(node.parentElement.tagName)&&node.nodeValue.trim()){
-  savedEnglishNodes.push({node,original:node.nodeValue});
- }
-}
-let activeLanguage='en';
-const translationPhrases=Object.keys(romanUrduNormalized).filter(key=>key.length>3).sort((a,b)=>b.length-a.length);
-function translateText(original){
- const trimmed=original.trim();
- if(romanUrduNormalized[trimmed])return original.replace(trimmed,romanUrduNormalized[trimmed]);
- let result=original;
- translationPhrases.forEach(phrase=>{
-  if(result.includes(phrase))result=result.split(phrase).join(romanUrduNormalized[phrase]);
- });
- return result;
-}
 function changeLanguage(lang){
- activeLanguage=lang==='ur'?'ur':'en';
- const roman=activeLanguage==='ur';
- document.documentElement.lang='en';
- document.documentElement.dir='ltr';
+ document.documentElement.lang=lang==='ur'?'ur':'en';
  savedEnglishNodes.forEach(({node,original})=>{
-  if(node.isConnected)node.nodeValue=roman?translateText(original):original;
+  if(!node.isConnected)return;
+  let translated=original;
+  if(lang==='ur'){
+   const key=original.trim();
+   if(romanUrdu[key])translated=original.replace(key,romanUrdu[key]);
+   else{
+    const phrases=Object.keys(romanUrdu).filter(k=>k.trim().length>3).sort((a,b)=>b.length-a.length);
+    phrases.forEach(phrase=>{
+     const clean=phrase.trim();
+     if(clean&&translated.includes(clean))translated=translated.split(clean).join(romanUrdu[phrase]);
+    });
+   }
+  }
+  node.nodeValue=translated;
  });
  savedEnglishAttributes.forEach(({el,name,original})=>{
-  if(el.isConnected)el.setAttribute(name,roman?(romanUrduNormalized[original.trim()]||original):original);
+  const key=original.trim();
+  el.setAttribute(name,lang==='ur'?(romanUrdu[key]||original):original);
  });
- const heroTitle=document.querySelector('.premium-hero h1');
- if(heroTitle)heroTitle.innerHTML=roman?'Main Ahmad<br><span>Khan Hoon.</span>':"I'm Ahmad<br><span>Khan.</span>";
- if(languageButton){
-  languageButton.textContent=roman?'Translate in English':'Translate in Roman Urdu';
-  languageButton.setAttribute('aria-label',languageButton.textContent);
+ const heroTitle=document.querySelector('.hero h1');
+ if(heroTitle){
+  heroTitle.innerHTML=lang==='ur'?'Main Ahmad<br><span>Khan Hoon.</span>':"I'm Ahmad<br><span>Khan.</span>";
  }
- document.title=roman?'Ahmad Khan | SEO Specialist':'Ahmad Khan | SEO Specialist & Link Building Expert';
+ if(languageButton){
+  languageButton.textContent=lang==='ur'?'Translate in English':'Translate in Roman Urdu';
+  languageButton.setAttribute('aria-label',lang==='ur'?'Translate in English':'Translate in Urdu');
+ }
+ document.title=lang==='ur'?'Ahmad Khan | SEO Specialist':'Ahmad Khan | SEO Specialist & Link Building Expert';
 }
 if(languageButton){
  changeLanguage('en');
- languageButton.addEventListener('click',()=>changeLanguage(activeLanguage==='ur'?'en':'ur'));
+ languageButton.addEventListener('click',()=>changeLanguage(document.documentElement.lang==='ur'?'en':'ur'));
 }
 
 // Mobile navigation, active section state and subtle scroll reveals.
@@ -708,7 +693,7 @@ applyTheme('dark');
 if(themeButton)themeButton.addEventListener('click',()=>{
  const next=document.body.classList.contains('light')?'dark':'light';
  applyTheme(next);
- try{localStorage.setItem('ahmad-portfolio-theme',next)}catch(error){}
+ try{localStorage.setItem('ahmad-portfolio-theme',next)}catch(e){}
 });
 window.addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
 </script>
