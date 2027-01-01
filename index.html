@@ -591,10 +591,9 @@ let navScrollTick=false;
 function updateActiveNav(){
  navScrollTick=false;
  if(!pageSections.length)return;
- const marker=window.scrollY+Math.min(window.innerHeight*.34,230)+90;
+ const marker=Math.min(window.innerHeight*.30,190);
  let current=pageSections[0];
- for(const section of pageSections){if(section.getBoundingClientRect().top+window.scrollY<=marker)current=section;else break;}
- if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-8)current=pageSections[pageSections.length-1];
+ for(const section of pageSections){if(section.getBoundingClientRect().top<=marker)current=section;else break;}
  setActiveNav(current.id);
 }
 function requestActiveNavUpdate(){if(!navScrollTick){navScrollTick=true;requestAnimationFrame(updateActiveNav);}}
