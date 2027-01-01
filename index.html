@@ -584,14 +584,14 @@ const menuButton=document.getElementById('menu-toggle');
 const siteNav=document.getElementById('site-nav');
 if(menuButton&&siteNav){menuButton.addEventListener('click',()=>{const open=siteNav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.textContent=open?'Close ×':'Menu ☰'});siteNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{siteNav.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.textContent='Menu ☰'}));}
 const sectionLinks=[...document.querySelectorAll('.site-nav a[href^="#"]')];
-const pageSections=sectionLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const pageSections=sectionLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean).sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 function setActiveNav(id){sectionLinks.forEach(a=>{const active=a.getAttribute('href')==='#'+id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
 sectionLinks.forEach(a=>a.addEventListener('click',()=>{const id=a.getAttribute('href').slice(1);setActiveNav(id);}));
 let navScrollTick=false;
 function updateActiveNav(){
  navScrollTick=false;
  if(!pageSections.length)return;
- const marker=Math.min(window.innerHeight*.30,190);
+ const marker=Math.min(window.innerHeight*.28,170);
  let current=pageSections[0];
  for(const section of pageSections){if(section.getBoundingClientRect().top<=marker)current=section;else break;}
  setActiveNav(current.id);
