@@ -447,33 +447,51 @@ const $=s=>document.querySelector(s);const checks=[...document.querySelectorAll(
 function updateBrief(){const selected=checks.filter(c=>c.checked).map(c=>c.value);$('#service-count').textContent=selected.length+' service'+(selected.length===1?'':'s');$('#selected-services').textContent=selected.length?selected.join(' · '):'Select one or more services to build your brief.';$('#result-goal').textContent='Goal: '+$('#goal').value}
 checks.forEach(c=>c.addEventListener('change',updateBrief));$('#goal').addEventListener('change',updateBrief);
 $('#send-brief').addEventListener('click',()=>{const selected=checks.filter(c=>c.checked).map(c=>c.value);const msg='Hello Ahmad! I would like to discuss an SEO project.%0A%0AWebsite type: '+encodeURIComponent($('#site-type').value)+'%0AServices: '+encodeURIComponent(selected.join(', ')||'Please recommend')+'%0AGoal: '+encodeURIComponent($('#goal').value)+'%0AWebsite: '+encodeURIComponent($('#website').value||'Not provided')+'%0ADetails: '+encodeURIComponent($('#details').value||'Not provided');window.open('https://wa.me/923220704018?text='+msg,'_blank','noopener')});
-// Animate SEO statistics when the section first enters the viewport.
-const statCounters=[...document.querySelectorAll('.stat-counter')];
+// Animate the six hero statistics reliably when the metrics panel enters view.
+const statCounters=[...document.querySelectorAll('.hero-metrics .stat-counter')];
+let statsAnimationStarted=false;
 function runStatCounters(){
-  statCounters.forEach(el=>{
-    const target=Number(el.dataset.target),suffix=el.dataset.suffix||'';
-    const duration=3200,start=performance.now();
-    function tick(now){
-      const progress=Math.min((now-start)/duration,1);
-      const eased=1-Math.pow(1-progress,3);
-      el.textContent=Math.floor(target*eased)+suffix;
-      if(progress<1)requestAnimationFrame(tick);
-      else el.textContent=target+suffix;
-    }
-    requestAnimationFrame(tick);
-  });
+ if(statsAnimationStarted)return;
+ statsAnimationStarted=true;
+ statCounters.forEach(el=>{
+  const target=Number(el.dataset.target);
+  const suffix=el.dataset.suffix||'';
+  if(!Number.isFinite(target)){return;}
+  const duration=2200;
+  const startTime=performance.now();
+  function tick(now){
+   const progress=Math.min((now-startTime)/duration,1);
+   const eased=1-Math.pow(1-progress,3);
+   el.textContent=Math.floor(target*eased)+suffix;
+   if(progress<1)requestAnimationFrame(tick);
+   else el.textContent=target+suffix;
+  }
+  requestAnimationFrame(tick);
+ });
 }
 if(statCounters.length){
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    statCounters.forEach(el=>el.textContent=el.dataset.target+(el.dataset.suffix||''));
-  }else if('IntersectionObserver' in window){
-    const statsObserver=new IntersectionObserver((entries,observer)=>{
-      if(entries.some(entry=>entry.isIntersecting)){runStatCounters();observer.disconnect();}
-    },{threshold:0.25});
-    statsObserver.observe(document.querySelector('.hero-metrics'));
-  }else runStatCounters();
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  statCounters.forEach(el=>el.textContent=el.dataset.target+(el.dataset.suffix||''));
+  statsAnimationStarted=true;
+ }else if('IntersectionObserver' in window){
+  const metricsPanel=document.querySelector('.hero-metrics');
+  const statsObserver=new IntersectionObserver((entries)=>{
+   if(entries.some(entry=>entry.isIntersecting)){
+    runStatCounters();
+    statsObserver.disconnect();
+   }
+  },{threshold:0.1});
+  if(metricsPanel)statsObserver.observe(metricsPanel);
+  else statCounters.forEach(el=>statsObserver.observe(el));
+  // Safety fallback for browsers/layout states where intersection is not reported.
+  window.setTimeout(()=>{
+   if(!statsAnimationStarted){
+    runStatCounters();
+    statsObserver.disconnect();
+   }
+  },1800);
+ }else runStatCounters();
 }
-
 
 /* English / Roman Urdu language switch */
 const languageButton=document.getElementById('language-toggle');
