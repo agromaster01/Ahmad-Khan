@@ -447,7 +447,7 @@ const $=s=>document.querySelector(s);const checks=[...document.querySelectorAll(
 function updateBrief(){const selected=checks.filter(c=>c.checked).map(c=>c.value);$('#service-count').textContent=selected.length+' service'+(selected.length===1?'':'s');$('#selected-services').textContent=selected.length?selected.join(' · '):'Select one or more services to build your brief.';$('#result-goal').textContent='Goal: '+$('#goal').value}
 checks.forEach(c=>c.addEventListener('change',updateBrief));$('#goal').addEventListener('change',updateBrief);
 $('#send-brief').addEventListener('click',()=>{const selected=checks.filter(c=>c.checked).map(c=>c.value);const msg='Hello Ahmad! I would like to discuss an SEO project.%0A%0AWebsite type: '+encodeURIComponent($('#site-type').value)+'%0AServices: '+encodeURIComponent(selected.join(', ')||'Please recommend')+'%0AGoal: '+encodeURIComponent($('#goal').value)+'%0AWebsite: '+encodeURIComponent($('#website').value||'Not provided')+'%0ADetails: '+encodeURIComponent($('#details').value||'Not provided');window.open('https://wa.me/923220704018?text='+msg,'_blank','noopener')});
-// Count up hero statistics once the page is ready.
+// Start counting only when the statistics heading scrolls into view.
 const statCounters=[...document.querySelectorAll('.stat-counter')];
 let statsAnimationStarted=false;
 function runStatCounters(){
@@ -456,10 +456,11 @@ function runStatCounters(){
  statCounters.forEach(el=>{
   const target=Number(el.dataset.target),suffix=el.dataset.suffix||'';
   if(!Number.isFinite(target))return;
-  const start=performance.now(),duration=2000;
+  const start=performance.now(),duration=4500;
   function tick(now){
    const progress=Math.min(1,(now-start)/duration);
-   el.textContent=Math.floor(target*(1-Math.pow(1-progress,3)))+suffix;
+   const eased=1-Math.pow(1-progress,3);
+   el.textContent=Math.floor(target*eased)+suffix;
    if(progress<1)requestAnimationFrame(tick);
    else el.textContent=target+suffix;
   }
@@ -467,14 +468,30 @@ function runStatCounters(){
  });
 }
 if(statCounters.length){
+ const statsHeading=document.querySelector('.hero-stats-heading');
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   statCounters.forEach(el=>el.textContent=el.dataset.target+(el.dataset.suffix||''));
   statsAnimationStarted=true;
- }else if(document.readyState==='complete'){
-  requestAnimationFrame(()=>runStatCounters());
+ }else if('IntersectionObserver' in window&&statsHeading){
+  const statsObserver=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting)){
+    runStatCounters();
+    statsObserver.disconnect();
+   }
+  },{threshold:0.25});
+  statsObserver.observe(statsHeading);
  }else{
-  window.addEventListener('load',()=>requestAnimationFrame(runStatCounters),{once:true});
-  window.setTimeout(()=>runStatCounters(),1200);
+  // Fallback for older browsers: wait until the heading is near the viewport.
+  const checkStatsVisibility=()=>{
+   if(statsAnimationStarted)return;
+   const heading=statsHeading?.getBoundingClientRect();
+   if(heading&&heading.top<window.innerHeight*0.85&&heading.bottom>0){
+    runStatCounters();
+    window.removeEventListener('scroll',checkStatsVisibility);
+   }
+  };
+  window.addEventListener('scroll',checkStatsVisibility,{passive:true});
+  checkStatsVisibility();
  }
 }
 
