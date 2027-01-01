@@ -594,9 +594,22 @@ function changeLanguage(lang){
  document.documentElement.lang='en';
  document.documentElement.dir='ltr';
  savedEnglishNodes.forEach(({node,original})=>{
-  const key=original.trim();
-  const translated=isRomanUrdu?(romanUrduNormalized[key]||key):key;
-  node.nodeValue=original.replace(key,translated);
+  if(!node.isConnected)return;
+  let translatedText=original;
+  if(isRomanUrdu){
+   const trimmed=original.trim();
+   const exact=romanUrduNormalized[trimmed];
+   if(exact){
+    translatedText=original.replace(trimmed,exact);
+   }else{
+    // Translate known phrases inside longer text nodes too, not only exact whole-node matches.
+    const phrases=Object.keys(romanUrduNormalized).filter(key=>key.length>3).sort((a,b)=>b.length-a.length);
+    for(const phrase of phrases){
+     if(translatedText.includes(phrase))translatedText=translatedText.split(phrase).join(romanUrduNormalized[phrase]);
+    }
+   }
+  }
+  node.nodeValue=translatedText;
  });
  savedEnglishAttributes.forEach(({el,name,original})=>{
   const key=original.trim();
