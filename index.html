@@ -313,6 +313,21 @@ body.light .seo-problem-cta{background:linear-gradient(110deg,#fff,#eee8dc);bord
 @media(max-width:800px){.seo-problem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-problem-cta{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.seo-problem-grid{grid-template-columns:1fr}.seo-problem-card{min-height:220px;padding:22px}.seo-problem-cta{padding:22px}.seo-problem-cta h3{font-size:20px}}
 
+
+/* Smooth premium active navigation polish */
+.site-nav{isolation:isolate;gap:5px!important}
+.site-nav a[href^="#"]{position:relative;isolation:isolate;overflow:visible;border:1px solid transparent;border-radius:11px;padding:10px 13px!important;color:var(--text);transition:color .32s cubic-bezier(.2,.75,.25,1),background .32s cubic-bezier(.2,.75,.25,1),border-color .32s ease,box-shadow .32s ease,transform .32s cubic-bezier(.2,.75,.25,1)!important;will-change:background,box-shadow}
+.site-nav a[href^="#"]::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#e5b86b24,#e5b86b08);opacity:0;transform:scale(.94);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.75,.25,1);z-index:-1;pointer-events:none}
+.site-nav a[href^="#"]::after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 10px #e5b86b80;transform:scaleX(0);transform-origin:center;transition:transform .36s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.site-nav a[href^="#"].active{color:var(--gold2)!important;background:transparent!important;border-color:#dcb56b55!important;box-shadow:0 5px 18px #dcb56b16,inset 0 0 14px #dcb56b0b!important;text-shadow:0 0 9px #e5b86b44;transform:translateY(-1px)}
+.site-nav a[href^="#"].active::before{opacity:1;transform:scale(1)}
+.site-nav a[href^="#"].active::after{transform:scaleX(1)}
+.site-nav a[href^="#"]:hover:not(.active){color:var(--gold2);background:#dcb56b0c;transform:translateY(-1px)}
+.site-nav a[href^="#"]:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+section[id]{scroll-margin-top:100px}
+@media(max-width:800px){.site-nav a[href^="#"]{padding:10px 13px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.site-nav a[href^="#"],.site-nav a[href^="#"]::before,.site-nav a[href^="#"]::after{transition:none!important}}
 </style>
 </head>
 <body class="dark">
